@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Little Steps</title>
+<meta name="claude:search" content="Little Steps is a cozy pastel goals and tasks app for a small group of friends. You set personal goals, assign tasks to each other, and watch progress update automatically. Styled like a soft journal in lavender, pink and cream. Similar to a shared habit tracker or friends-only to-do board.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF9F0;--card:#fff;--txt:#45434A;--mut:#8b8793;--line:#efe8f3;--lav:#DCD6F7;--pink:#F8D7E8;--peach:#FCE5D8;--sage:#DCEBDD;--sh:0 4px 18px rgba(120,100,160,.10);--ac:#8f82d6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1d25;--card:#2a2832;--txt:#ece9f2;--mut:#a29eac;--line:#3a3745;--lav:#4a4472;--pink:#5e3f52;--peach:#5d4638;--sage:#3b4e3d;--sh:0 4px 18px rgba(0,0,0,.3);--ac:#b3a8f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1d25;--card:#2a2832;--txt:#ece9f2;--mut:#a29eac;--line:#3a3745;--lav:#4a4472;--pink:#5e3f52;--peach:#5d4638;--sage:#3b4e3d;--sh:0 4px 18px rgba(0,0,0,.3);--ac:#b3a8f0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{padding:28px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;background:var(--card);border-right:1px solid var(--line)}
+.logo{font-family:Fraunces,Georgia,serif;font-size:22px;margin-bottom:2px}.tag{color:var(--mut);font-size:13px;margin-bottom:22px}
+.nv{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:16px;border:0;background:none;cursor:pointer;text-align:left;transition:.2s}
+.nv:hover{background:var(--bg)}.nv.on{background:var(--lav);font-weight:700}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:16px;background:var(--bg);cursor:pointer;border:0;text-align:left}
+main{padding:36px clamp(16px,4vw,48px);max-width:1040px;width:100%}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:20px;transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.btn{border:0;border-radius:999px;padding:10px 18px;background:var(--lav);cursor:pointer;font-weight:700;transition:.2s}
+.btn:hover{filter:brightness(.96);transform:translateY(-1px)}.btn.pk{background:var(--pink)}.btn.sg{background:var(--sage)}.btn.gh{background:none;border:1px solid var(--line)}.btn.sm{padding:6px 12px;font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700}
+.todo{background:var(--lav)}.prog{background:var(--peach)}.done{background:var(--sage)}
+.mut{color:var(--mut);font-size:14px}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .5s}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;object-fit:cover;flex:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.stat{display:flex;gap:14px;align-items:center}.stat b{font-size:28px;font-family:Fraunces,serif;line-height:1}
+.ico{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.list{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer}.chip.on{background:var(--pink);border-color:var(--pink);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(40,36,50,.4);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#modal.open{display:flex}.box{background:var(--card);border-radius:26px;padding:26px;width:min(480px,100%);max-height:90vh;overflow:auto}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lav)}
+.err{color:#b0507a;font-size:13px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 20px;border-radius:999px;opacity:0;transition:.3s;pointer-events:none;z-index:60}
+#toast.on{opacity:1}
+.ring{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ring div{width:112px;height:112px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font:600 28px Fraunces,serif}
+.login{max-width:460px;margin:8vh auto;padding:0 16px;text-align:center}
+.who{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:var(--card);border-radius:20px;padding:16px;cursor:pointer;box-shadow:var(--sh)}
+.who:hover{transform:translateY(-3px)}
+nav.bot{display:none}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{display:none}main{padding:22px 16px 100px}.g3,.g2{grid-template-columns:1fr}.g3.mini{grid-template-columns:repeat(3,1fr)}
+nav.bot{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around;border-top:1px solid var(--line);z-index:40}
+nav.bot .nv{flex-direction:column;gap:0;font-size:12px;padding:6px 12px}.stat b{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="root"></div><div id="modal"></div><div id="toast"></div>
+<script>
+const CATS=['Personal Development','Learning','Education','Health & Fitness','Reading','Other'];
+const ST=['To Do','In Progress','Completed'],SC={'To Do':'todo','In Progress':'prog','Completed':'done'};
+const QUOTES=['Small steps, big changes.','Progress, not perfection.','One little thing today is enough.','You’re doing better than you think.','Tiny habits, lovely results.'];
+const $=s=>document.querySelector(s);
+const iso=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>d?new Date(d+'T00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No date';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const S={me:null,view:'dash',users:[],goals:[],tasks:[]};
+let myId=null,db=null,loggedOut=false,phase='loading',filt='me',gfilt='mine',modal=null;
+const wr=(c,o)=>db.collection(c).doc(o.id).set(o).catch(()=>toast('Couldn’t save. Please try again.'));
+const rm=(c,id)=>db.collection(c).doc(id).delete().catch(()=>toast('Couldn’t delete. Please try again.'));
+const U=id=>S.users.find(u=>u.id===id)||{name:'Someone',color:'#eee'};
+const me=()=>U(S.me);
+function av(u,s=36){return u.img?`<img class="av" style="width:${s}px;height:${s}px" src="${u.img}" alt="${esc(u.name)}">`:`<span class="av" style="width:${s}px;height:${s}px;background:${u.color};color:#45434A;font-size:${s*.42}px">${esc(u.name[0]||'?').toUpperCase()}</span>`}
+function gp(g){const ts=S.tasks.filter(t=>t.goal===g.id);if(g.done)return 100;if(!ts.length)return 0;return Math.round(ts.filter(t=>t.status==='Completed').length/ts.length*100)}
+function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2200)}
+function syncGoal(id){const g=S.goals.find(x=>x.id===id);if(!g)return;const ts=S.tasks.filter(t=>t.goal===id);if(!ts.length)return;const all=ts.every(t=>t.status==='Completed');if(g.done!==all){g.done=all;wr('goals',g)}}
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const pill=s=>`<span class="pill ${SC[s]}">${s}</span>`;
+const myTasks=()=>S.tasks.filter(t=>t.to===S.me);
+
+function dash(){const m=me(),gs=S.goals.filter(g=>g.uid===S.me),mt=myTasks(),q=QUOTES[new Date().getDate()%QUOTES.length];
+const rec=S.tasks.filter(t=>t.to===S.me||t.by===S.me).slice(-4).reverse();
+return`<div class="hd"><div><h1>Hey ${esc(m.name)}, welcome back! 🌸</h1><div class="mut">Ready to make today count?</div></div></div>
+<div class="card" style="background:var(--peach);margin-bottom:16px">✨ ${q}</div>
+<div class="grid g3 mini" style="margin-bottom:16px">
+<div class="card stat"><div class="ico" style="background:var(--lav)">🎯</div><div><b>${gs.length}</b><div class="mut">Total goals</div></div></div>
+<div class="card stat"><div class="ico" style="background:var(--sage)">🌿</div><div><b>${mt.filter(t=>t.status==='Completed').length}</b><div class="mut">Completed</div></div></div>
+<div class="card stat"><div class="ico" style="background:var(--pink)">🌷</div><div><b>${mt.filter(t=>t.status!=='Completed').length}</b><div class="mut">Pending</div></div></div></div>
+<div class="grid g2"><div class="card"><div class="row sp" style="margin-bottom:12px"><h3>My goals</h3><button class="btn sm gh" data-a="nav" data-id="goals">See all</button></div><div class="list">
+${gs.slice(0,3).map(g=>`<div><div class="row sp"><span>${esc(g.title)}</span><b>${gp(g)}%</b></div>${bar(gp(g))}</div>`).join('')||'<div class="mut">No goals yet. Add your first little step!</div>'}</div></div>
+<div class="card"><div class="row sp" style="margin-bottom:12px"><h3>Recent tasks</h3><button class="btn sm gh" data-a="nav" data-id="tasks">See all</button></div><div class="list">
+${rec.map(t=>`<div class="row sp"><span>${esc(t.title)}<div class="mut">${t.by===t.to?'Self':esc(U(t.by).name)+' → '+esc(U(t.to).name)}</div></span>${pill(t.status)}</div>`).join('')||'<div class="mut">Nothing yet.</div>'}</div></div></div>
+<div class="card" style="margin-top:16px"><h3 style="margin-bottom:12px">Friends</h3><div class="row" style="gap:20px">${S.users.map(u=>`<div class="row">${av(u,40)}<span>${esc(u.name)}</span></div>`).join('')}</div>${S.users.length<2?'<div class="mut" style="margin-top:10px">You’re the first one here. Friends who join will show up here.</div>':''}</div>`}
+
+function goals(){const list=S.goals.filter(g=>gfilt==='mine'?g.uid===S.me:true);
+return`<div class="hd"><h1>Goals 🎯</h1><button class="btn" data-a="newGoal">+ Add Goal</button></div>
+<div class="chips"><button class="chip ${gfilt==='mine'?'on':''}" data-a="gf" data-id="mine">My goals</button><button class="chip ${gfilt==='all'?'on':''}" data-a="gf" data-id="all">Everyone’s</button></div>
+<div class="grid g2">${list.map(g=>{const ts=S.tasks.filter(t=>t.goal===g.id),p=gp(g),own=g.uid===S.me;
+return`<div class="card"><div class="row sp"><span class="pill" style="background:var(--pink)">${esc(g.cat)}</span>${g.done?'<span class="pill done">Completed ✓</span>':''}</div>
+<h3 style="margin:10px 0 4px">${esc(g.title)}</h3><div class="mut">${esc(g.desc)||'&nbsp;'}</div>
+<div class="row sp mut" style="margin:10px 0 6px"><span>${own?'':esc(U(g.uid).name)+' · '}Due ${fmt(g.deadline)}</span><b>${p}%</b></div>${bar(p)}
+<div class="mut" style="margin-top:10px">${ts.length} related task${ts.length===1?'':'s'}${ts.length?': '+ts.map(t=>esc(t.title)).join(', '):''}</div>
+${own?`<div class="row" style="margin-top:14px"><button class="btn sg sm" data-a="togGoal" data-id="${g.id}">${g.done?'Reopen':'Mark as Completed'}</button><button class="btn gh sm" data-a="editGoal" data-id="${g.id}">Edit</button><button class="btn gh sm" data-a="delGoal" data-id="${g.id}">Delete</button></div>`:''}</div>`}).join('')||'<div class="mut">No goals here yet.</div>'}</div>`}
+
+function tasks(){let list=S.tasks;if(filt==='me')list=list.filter(t=>t.to===S.me);else if(filt==='by')list=list.filter(t=>t.by===S.me&&t.to!==S.me);
+return`<div class="hd"><h1>Tasks 🌷</h1><button class="btn" data-a="newTask">+ Create Task</button></div>
+<div class="chips">${[['me','Assigned to me'],['by','Given to friends'],['all','Everyone']].map(([k,l])=>`<button class="chip ${filt===k?'on':''}" data-a="tf" data-id="${k}">${l}</button>`).join('')}</div>
+<div class="list">${list.map(t=>{const g=S.goals.find(x=>x.id===t.goal),canS=t.to===S.me||t.by===S.me,own=t.by===S.me;
+return`<div class="card"><div class="row sp"><h3 style="font-size:18px">${esc(t.title)}</h3>${pill(t.status)}</div>
+${t.desc?`<div class="mut" style="margin-top:4px">${esc(t.desc)}</div>`:''}
+<div class="row mut" style="margin:10px 0"><span>${av(U(t.by),24)}</span><span>Created by <b>${t.by===S.me?'you':esc(U(t.by).name)}</b></span><span>→</span><span>${av(U(t.to),24)}</span><span>Responsible: <b>${t.to===S.me?'you':esc(U(t.to).name)}</b></span></div>
+<div class="row mut"><span>Due ${fmt(t.due)}</span>${g?`<span class="pill" style="background:var(--bg)">🎯 ${esc(g.title)}</span>`:''}</div>
+${canS||own?`<div class="row" style="margin-top:14px">${canS&&t.status!=='Completed'?`<button class="btn sg sm" data-a="finish" data-id="${t.id}">Mark as Completed</button>`:''}
+${canS?`<select style="width:auto;padding:6px 12px" data-ch="status" data-id="${t.id}">${ST.map(s=>`<option ${s===t.status?'selected':''}>${s}</option>`).join('')}</select>`:''}
+${own?`<button class="btn gh sm" data-a="editTask" data-id="${t.id}">Edit</button><button class="btn gh sm" data-a="delTask" data-id="${t.id}">Delete</button>`:''}</div>`:''}</div>`}).join('')||'<div class="mut">No tasks here. Create one and assign it to a friend 💌</div>'}</div>`}
+
+function progress(){const gs=S.goals.filter(g=>g.uid===S.me),mt=myTasks(),dn=mt.filter(t=>t.status==='Completed').length,pc=mt.length?Math.round(dn/mt.length*100):0;
+return`<div class="hd"><h1>Progress 🌿</h1></div>
+<div class="card row" style="gap:28px"><div class="ring" style="background:conic-gradient(var(--ac) ${pc*3.6}deg,var(--line) 0)"><div>${pc}%</div></div>
+<div class="grid g2" style="flex:1;min-width:220px"><div><b style="font-size:26px">${gs.length}</b><div class="mut">Total goals</div></div><div><b style="font-size:26px">${gs.filter(g=>gp(g)===100).length}</b><div class="mut">Completed goals</div></div>
+<div><b style="font-size:26px">${mt.length}</b><div class="mut">Assigned tasks</div></div><div><b style="font-size:26px">${dn}</b><div class="mut">Completed tasks</div></div></div></div>
+<div class="card" style="margin-top:16px"><h3 style="margin-bottom:6px">Friends overview</h3><div class="mut" style="margin-bottom:14px">Cheering each other on 💛</div><div class="list">
+${S.users.map(u=>{const a=S.tasks.filter(t=>t.to===u.id),d=a.filter(t=>t.status==='Completed').length;return`<div class="row" style="flex-wrap:nowrap">${av(u,36)}<div style="flex:1"><div class="row sp"><span>${esc(u.name)}</span><span class="mut">${d} completed</span></div>${bar(a.length?d/a.length*100:0)}</div></div>`}).join('')}</div></div>`}
+
+function login(){const mine=S.users.find(u=>u.id===myId);let b;
+if(phase==='nodb')b='<p class="mut">To join Little Steps, open this page while signed in to Claude with access to it.</p>';
+else if(phase==='loading'||phase==='slow')b=`<p class="mut">${phase==='slow'?'Taking a while to reach the database…':'Loading…'}</p>`;
+else if(mine)b=`<p>Welcome back, ${esc(mine.name)}!</p><button class="btn" data-a="login">Log in</button>`;
+else b=`<form id="join" class="card" style="text-align:left"><h3>Join the group</h3><label>Display name</label><input name="name" maxlength="20" placeholder="Your name"><div class="err" id="jerr"></div><button class="btn pk">Sign up</button></form>`;
+return`<div class="login"><div class="logo" style="font-size:34px">Little Steps 🎀</div><p class="mut">Small steps, big changes.</p>${b}</div>`}
+
+function render(){const r=$('#root');if(!S.me){r.innerHTML=login();return}
+const nav=[['dash','🏠','Dashboard'],['goals','🎯','Goals'],['tasks','🌷','Tasks'],['progress','🌿','Progress']];
+const nb=nav.map(([k,i,l])=>`<button class="nv ${S.view===k?'on':''}" data-a="nav" data-id="${k}"><span>${i}</span>${l}</button>`).join('');
+r.innerHTML=`<div class="app"><aside><div class="logo">Little Steps 🎀</div><div class="tag">Small steps, big changes.</div>${nb}
+<button class="me" data-a="profile">${av(me(),36)}<span><b>${esc(me().name)}</b><div class="mut">Edit profile</div></span></button><button class="btn gh sm" data-a="logout" style="margin-top:8px">Log out</button></aside>
+<main>${{dash,goals,tasks,progress}[S.view]()}</main></div><nav class="bot">${nb}</nav>`}
+function open(h){$('#modal').innerHTML=`<div class="box">${h}</div>`;$('#modal').className='open'}
+function close(){$('#modal').className='';$('#modal').innerHTML=''}
+
+function goalForm(id){const g=S.goals.find(x=>x.id===id)||{};open(`<h2>${id?'Edit goal':'New goal'}</h2><form id="gf" data-id="${id||''}">
+<label>Title</label><input name="title" value="${esc(g.title)}" maxlength="80"><label>Short description</label><textarea name="desc" rows="2">${esc(g.desc)}</textarea>
+<label>Category</label><select name="cat">${CATS.map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select>
+<label>Deadline (optional)</label><input type="date" name="deadline" value="${g.deadline||''}"><div class="err" id="ferr"></div>
+<div class="row"><button class="btn">Save goal</button><button type="button" class="btn gh" data-a="close">Cancel</button></div></form>`)}
+function goalOpts(to,sel){return'<option value="">No goal</option>'+S.goals.filter(g=>g.uid===S.me||g.uid===to).map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(g.title)} (${esc(U(g.uid).name)})</option>`).join('')}
+function taskForm(id){const t=S.tasks.find(x=>x.id===id)||{to:S.me};open(`<h2>${id?'Edit task':'New task'}</h2><form id="tf" data-id="${id||''}">
+<label>Title</label><input name="title" value="${esc(t.title)}" maxlength="80"><label>Description (optional)</label><textarea name="desc" rows="2">${esc(t.desc)}</textarea>
+<label>Assign to</label><select name="to">${S.users.map(u=>`<option value="${u.id}" ${u.id===t.to?'selected':''}>${u.id===S.me?'Myself':'Friend: '+esc(u.name)}</option>`).join('')}</select>
+<label>Due date</label><input type="date" name="due" value="${t.due||''}"><label>Connect to a goal</label><select name="goal">${goalOpts(t.to,t.goal)}</select>
+<div class="err" id="ferr"></div><div class="row"><button class="btn">Save task</button><button type="button" class="btn gh" data-a="close">Cancel</button></div></form>`)}
+function confirmDel(kind,id,text){open(`<h2>Are you sure?</h2><p>${text}</p><div class="row"><button class="btn pk" data-a="doDel" data-k="${kind}" data-id="${id}">Yes, delete</button><button class="btn gh" data-a="close">Keep it</button></div>`)}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+if(e.target.id==='modal')return;
+const go=()=>render();
+({nav(){S.view=id;go()},gf(){gfilt=id;render()},tf(){filt=id;render()},close,
+login(){loggedOut=false;S.me=myId;S.view='dash';go();toast('Welcome, '+me().name+'!')},logout(){loggedOut=true;S.me=null;go()},
+newGoal(){goalForm()},editGoal(){goalForm(id)},newTask(){taskForm()},editTask(){taskForm(id)},
+delGoal(){confirmDel('goal',id,'This goal will be removed. Its tasks stay, just unlinked.')},delTask(){confirmDel('task',id,'This task will be removed for everyone.')},
+doDel(){if(el.dataset.k==='goal'){S.goals=S.goals.filter(g=>g.id!==id);rm('goals',id);S.tasks.forEach(t=>{if(t.goal===id){t.goal='';wr('tasks',t)}})}else{S.tasks=S.tasks.filter(t=>t.id!==id);rm('tasks',id)}close();go();toast('Deleted')},
+togGoal(){const g=S.goals.find(x=>x.id===id);g.done=!g.done;wr('goals',g);go();toast(g.done?'Goal completed! 🎉':'Goal reopened')},
+finish(){const t=S.tasks.find(x=>x.id===id);t.status='Completed';t.completedAt=iso(0);wr('tasks',t);syncGoal(t.goal);go();toast('Nice work! 🌟')},
+profile(){open(`<h2>Your profile</h2><form id="pf"><label>Display name</label><input name="name" value="${esc(me().name)}" maxlength="20"><label>Profile picture</label><input type="file" id="pic" accept="image/*"><div class="err" id="ferr"></div><div class="row"><button class="btn">Save</button><button type="button" class="btn gh" data-a="close">Cancel</button></div></form>`)}}[a]||(()=>{}))()});
+
+document.addEventListener('change',e=>{const el=e.target;
+if(el.dataset.ch==='status'){const t=S.tasks.find(x=>x.id===el.dataset.id);t.status=el.value;t.completedAt=el.value==='Completed'?iso(0):null;wr('tasks',t);syncGoal(t.goal);render();toast('Status updated')}
+if(el.name==='to'&&el.form.id==='tf'){el.form.goal.innerHTML=goalOpts(el.value,'')}});
+
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f)),er=$('#ferr')||$('#jerr');
+if(f.id==='join'){const n=(d.name||'').trim();if(!n){er.textContent='Please add your name.';return}
+const colors=['#DCD6F7','#F8D7E8','#FCE5D8','#DCEBDD'],u={id:myId,name:n,color:colors[S.users.length%4],img:'',createdAt:iso(0)};S.users.push(u);loggedOut=false;S.me=myId;S.view='dash';wr('users',u);render();toast('Welcome to the group, '+n+'!')}
+else if(f.id==='gf'){if(!d.title.trim()){er.textContent='Please give your goal a title.';return}
+let g;if(f.dataset.id){g=S.goals.find(x=>x.id===f.dataset.id);Object.assign(g,{title:d.title.trim(),desc:d.desc.trim(),cat:d.cat,deadline:d.deadline})}
+else{g={id:uid(),uid:S.me,title:d.title.trim(),desc:d.desc.trim(),cat:d.cat,deadline:d.deadline,done:false};S.goals.push(g)}
+wr('goals',g);close();render();toast('Goal saved 🎯')}
+else if(f.id==='tf'){if(!d.title.trim()){er.textContent='Please give your task a title.';return}
+let t=f.dataset.id&&S.tasks.find(x=>x.id===f.dataset.id);const og=t&&t.goal;
+if(t)Object.assign(t,{title:d.title.trim(),desc:d.desc.trim(),to:d.to,due:d.due,goal:d.goal});
+else{t={id:uid(),by:S.me,to:d.to,goal:d.goal,title:d.title.trim(),desc:d.desc.trim(),due:d.due,status:'To Do',completedAt:null};S.tasks.push(t)}
+wr('tasks',t);syncGoal(d.goal);if(og&&og!==d.goal)syncGoal(og);
+close();render();toast(d.to===S.me?'Task saved':'Task assigned to '+U(d.to).name+' 💌')}
+else if(f.id==='pf'){const n=d.name.trim();if(!n){er.textContent='Name can’t be empty.';return}
+const done=()=>{me().name=n;wr('users',me());close();render();toast('Profile updated')},file=$('#pic').files[0];
+if(file){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);me().img=c.toDataURL('image/jpeg',.8);done()};im.onerror=()=>{er.textContent='Couldn’t read that picture.'};im.src=r.result};r.readAsDataURL(file)}else done()}});
+try{localStorage.removeItem('littlesteps1')}catch(e){}
+render();
+(async()=>{let u=null;try{u=await claude.use('user');db=await claude.use('db')}catch(e){}
+if(!u||!db){phase='nodb';render();return}
+try{myId=await u.id()}catch(e){}
+if(!myId){phase='nodb';render();return}
+const t=setTimeout(()=>{if(phase==='loading'){phase='slow';render()}},10000);
+const sync=()=>{S.me=(!loggedOut&&S.users.some(x=>x.id===myId))?myId:null;if(!S.me&&$('#join')&&$('#join').contains(document.activeElement))return;render()};
+const sub=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]=s.docs.map(x=>x.data());if(k==='users'){clearTimeout(t);phase='ready'}sync()},()=>{phase='nodb';render()});
+sub('users','users');sub('goals','goals');sub('tasks','tasks')})();
+</script>
+</body>
+</html>
